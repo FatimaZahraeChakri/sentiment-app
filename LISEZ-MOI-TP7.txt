@@ -1,0 +1,62 @@
+TP7 TERMINE — Comment relancer le projet sentiment-app (RAG local)
+==================================================================
+
+Ce dossier contient le projet complet avec le TP7 termine (T0 a T8 executes,
+rapport rempli dans docs/RAPPORT_TP7.md, commit Git et tag « tp7 » crees).
+
+Pour lancer le projet sur votre machine Windows :
+
+1. Ollama et le modele de langage
+   - Installez Ollama (https://ollama.com) si ce n'est pas deja fait, puis lancez Ollama.
+   - Dans un terminal PowerShell : ollama pull qwen2.5:0.5b
+     (modèle léger, environ 397 Mo ; qwen2.5:3b reste disponible pour une meilleure qualité)
+   - Le modele d'embedding utilise est ibm-granite/granite-embedding-107m-multilingual.
+     Il sera telecharge automatiquement au premier lancement (ou placez-le dans votre cache Hugging Face).
+
+2. Environnement Python
+   - Ouvrez PowerShell a la racine de sentiment-app :
+       cd sentiment-app
+       python -m venv .venv
+       .venv\Scripts\Activate.ps1
+   - Installez les dependances du projet (TP1-TP6) et du TP7 :
+       pip install torch --index-url https://download.pytorch.org/whl/cpu
+       pip install -r requirements.txt -r requirements-rag.txt
+     Pour charger models/sentiment.joblib du TP6, utilisez de preference scikit-learn==1.5.2.
+
+3. Configuration .env (non versionne par securite)
+   - Copiez le modele fourni (il contient deja les bons parametres RAG du TP7) :
+       Copy-Item .env.example .env
+   - Les valeurs importantes du TP7 deja presentes dans .env.example :
+       LLM_BASE_URL=http://localhost:11434/v1
+       LLM_API_KEY=ollama
+       LLM_MODEL=qwen2.5:0.5b
+       LLM_TIMEOUT=300
+       RAG_SEUIL=0.55
+   - Une fois le modele d'embedding telecharge une premiere fois, mettez HF_HUB_OFFLINE=1
+     dans .env pour garantir qu'aucun acces reseau n'est fait vers Hugging Face.
+
+4. Construire (ou reconstruire) l'index vectoriel
+   - python -m rag.ingest
+     (le dossier data/chroma est fourni dans l'archive, cette etape le regenere proprement)
+
+5. Lancer l'API principale (sentiment + RAG ensemble)
+   - uvicorn api.main:app --port 8000
+   - Routes disponibles :
+       GET  /health
+       POST /predict
+       GET  /v1/rag/stats
+       POST /v1/rag/ask      (exemple : {"question": "Quelle commande télécharge le modèle de langage ?"})
+   - Ou utilisez les fonctions PowerShell du kit :
+       . .\outils_tp7.ps1
+       Get-RagStats
+       Ask-Rag "Quelle commande télécharge le modèle de langage ?"
+
+6. Verifications et evaluation
+   - python verif_tp7.py                 (7/7 attendu)
+   - pytest -q tests\test_rag.py         (15 passed attendu)
+   - python -m rag.eval --recherche      (recherche seule, rapide)
+   - python -m rag.eval                  (pipeline complet avec Ollama)
+
+7. Git
+   - Le tag tp7 est deja pose sur le commit du TP7 : git tag, git show tp7
+   - Lorsque vous voudrez envoyer sur votre GitHub : git push --follow-tags

@@ -1,0 +1,10 @@
+{
+  "source": "data/prepared",
+  "date": "2026-12-24",
+  "f1_macro": 0.9855,
+  "accuracy": 0.9863,
+  "recall_negative": 1.0,
+  "n_train": 217,
+  "n_test": 73,
+  "seuil_f1": 0.85
+}

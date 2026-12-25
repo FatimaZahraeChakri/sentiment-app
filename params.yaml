@@ -1,0 +1,15 @@
+# Paramètres du pipeline. Modifiables à la main ou avec `dvc exp run --set-param`.
+prepare:
+  seed: 42          # graine du découpage train/test
+  test_size: 0.25   # part du jeu de test
+
+train:
+  seed: 42          # graine de la régression logistique
+  ngram_max: 1      # les mots seuls généralisent mieux sur le petit jeu de démonstration
+  min_df: 1         # garder les termes de sentiment présents dans peu d'avis
+
+promote:
+  model_name: sentiment  # nom dans le registre MLflow
+  alias: champion        # alias qui désigne la version servie
+  min_f1: 0.80           # seuil de F1 macro pour promouvoir (proposition à valider)
+  metric: f1_macro
